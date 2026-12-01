@@ -105,7 +105,7 @@ document.head.appendChild(sc)})();
             <p style="margin:0 0 8px">Красная коробка <b>CN</b> — груз из Китая: <b>+3</b> очка.</p>
             <button class="btn" id="bStart">Начать смену</button>
             <noscript><style>#bStart,.keys{display:none}</style><p style="margin:8px 0 0;color:#c0392b;font-weight:700">Файл открыт в режиме просмотра, где игры не работают. Откройте игру по ссылке в браузере.</p></noscript>
-            <div class="keys">Касайтесь кнопок или углов экрана. На компьютере: Q · A · P · L или стрелки. · v3</div>
+            <div class="keys">Касайтесь кнопок или углов экрана. На компьютере: Q · A · P · L или стрелки. · v4</div>
           </div>
         </div>
 
@@ -161,7 +161,7 @@ document.head.appendChild(sc)})();
 </div>
 
 <script>
-{
+(function(){
 const W=400,H=320,STEPS=5;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
@@ -345,7 +345,7 @@ $('bCopy').onclick=async()=>{const t=`Я отгрузил ${score} ${word(score)
   try{await navigator.clipboard.writeText(t);$('copyNote').textContent='Скопировано — отправьте другу'}catch(e){$('copyNote').textContent=t}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 hud();requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
