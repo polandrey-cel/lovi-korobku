@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>gen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap"></head>
+<body style="margin:0">
+<iframe id="f" src="./" style="width:1000px;height:800px;border:0"></iframe>
+<script>
+const f=document.getElementById('f');
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function make(){
+  const d=f.contentDocument;d.getElementById('bStart').click();
+  await new Promise(r=>setTimeout(r,3500));
+  await document.fonts.load('800 44px Rubik');await document.fonts.load('500 17px Rubik');
+  const cvG=d.getElementById('cv'),logo=d.querySelector('.card img');
+  const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,640,360);g.addColorStop(0,'#ff8a3d');g.addColorStop(.5,'#F26A21');g.addColorStop(1,'#d9561a');x.fillStyle=g;x.fillRect(0,0,640,360);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(22,52,132,98,12);x.fill();x.drawImage(logo,28,58,120,86);
+  x.fillStyle='#fff';x.font='800 44px Rubik, sans-serif';x.fillText('Лови',22,210);x.fillText('коробку!',22,255);
+  x.font='500 17px Rubik, sans-serif';x.fillText('Мини-игра от',22,290);x.fillText('Фулфилмент №1',22,312);
+  x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.shadowOffsetY=10;x.fillStyle='#2b2b2b';x.beginPath();x.roundRect(262,36,356,288,18);x.fill();x.shadowColor='transparent';
+  x.save();x.beginPath();x.roundRect(270,44,340,272,10);x.clip();x.drawImage(cvG,270,44,340,272);x.restore();
+  const a=document.createElement('canvas');a.width=640;a.height=640;const y=a.getContext('2d');y.fillStyle='#f5f5f5';y.fillRect(0,0,640,640);
+  const w=560,h=w*logo.naturalHeight/logo.naturalWidth;y.drawImage(logo,40,(640-h)/2,w,h);
+  const cover=await toBlob(c,'image/jpeg',.9),avatar=await toBlob(a,'image/jpeg',.92);
+  if(parent!==window)parent.postMessage({kind:'imgs',cover,avatar},'*');
+  document.body.insertAdjacentHTML('beforeend','<p id="done">done</p>');
+}
+f.onload=()=>setTimeout(make,800);
+</script></body></html>
