@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .pad.dn{transform:translateY(4px);box-shadow:0 1px 0 #121212}
 .mid{grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;font-size:13px;font-weight:500;line-height:1.25}
 .mid strong{font-size:17px;font-weight:800;letter-spacing:-.01em}.mid span{opacity:.85;max-width:150px}
-.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(20,20,20,.62);backdrop-filter:blur(3px)}
+.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(20,20,20,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .ov.show{display:flex}
 .card{background:#fff;color:#1f1f1f;border-radius:16px;padding:16px 16px 14px;width:min(100%,340px);max-height:100%;overflow:auto;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .card img{width:min(170px,55%);display:block;margin:0 auto 6px;border-radius:8px}
@@ -164,6 +164,7 @@ document.head.appendChild(sc)})();
 const W=400,H=320,STEPS=5;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+for(const id of ['ovStart','ovPause','ovOver'])document.body.appendChild($(id));
 // Конвейеры: 0 верх-лево, 1 низ-лево, 2 верх-право, 3 низ-право
 const CH=[[16,62,122,112],[16,152,122,202]];
 const chute=i=>{const c=CH[i%2];return i<2?{x1:c[0],y1:c[1],x2:c[2],y2:c[3]}:{x1:W-c[0],y1:c[1],x2:W-c[2],y2:c[3]}};
@@ -335,13 +336,13 @@ addEventListener('keydown',e=>{
   else if((k===' '||k==='enter')&&!(e.target&&e.target.closest&&e.target.closest('button,a'))){e.preventDefault();if(st==='start'||st==='over')start();else if(st==='pause')resume();else pause()}
   else if(k==='escape')pause();
 });
-$('bStart').onclick=start;$('bAgain').onclick=start;$('bResume').onclick=resume;
+const tap=(el,fn)=>{let t=0;el.addEventListener('touchend',e=>{e.preventDefault();t=Date.now();fn()});el.addEventListener('click',()=>{if(Date.now()-t>700)fn()})};
+tap($('bStart'),start);tap($('bAgain'),start);tap($('bResume'),resume);
 $('bPause').onclick=()=>st==='pause'?resume():pause();
 $('bSnd').onclick=()=>{snd=!snd;setSndIcon();try{localStorage.setItem('ful1_box_snd',snd?'1':'0')}catch(e){}};
 $('bCopy').onclick=async()=>{const t=`Я отгрузил ${score} ${word(score).split(' ')[0]} в игре «Лови коробку» от Фулфилмент №1! Сможешь больше? fullfilment-1.ru`;
   try{await navigator.clipboard.writeText(t);$('copyNote').textContent='Скопировано — отправьте другу'}catch(e){$('copyNote').textContent=t}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-addEventListener('blur',pause);
 hud();requestAnimationFrame(loop);
 }
 </script>
