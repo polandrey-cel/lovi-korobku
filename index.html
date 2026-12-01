@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#F26A21">
+<title>Лови коробку — Фулфилмент №1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* VOICE: весёлая карманная LCD-игра, бодрая и брендовая
+   IDEA: оранжевая портативная консоль «Фулфилмент №1» со складом внутри экрана
+   PICTURE: 4 конвейера, упаковщик с лотком, оранжевые коробки как на логотипе
+   COLOUR and TYPE: оранжевый #F26A21, графит #2B2B2B, светлый экран; Rubik 800
+   LAYOUT: экран сверху, кнопки под ним (портрет) или по бокам (ландшафт) */
+:root{color-scheme:light dark;--bg:light-dark(#f2efea,#121212);--ink:light-dark(#1f1f1f,#f2f2f2);--or:#F26A21;--or2:#ff8a3d;--gr:#2b2b2b;--mut:light-dark(#5d5d5d,#b5b5b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 10px 14px;gap:10px}
+.top{width:min(100%,760px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em;white-space:nowrap}.brand b{color:var(--or)}
+.tbtns{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:light-dark(#fff,#262626);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.ib:focus-visible,.pad:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.ib svg{width:22px;height:22px}
+.console{width:min(100%,760px);background:linear-gradient(160deg,var(--or2),var(--or) 45%,#d9561a);border-radius:28px;padding:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18),0 14px 30px rgba(0,0,0,.22);display:grid;gap:12px;grid-template-columns:1fr auto 1fr;grid-template-areas:"scr scr scr" "lp mid rp"}
+.scrwrap{grid-area:scr;background:#2b2b2b;border-radius:18px;padding:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.hud{display:flex;justify-content:space-between;align-items:center;color:#f2f2f2;font-weight:700;font-size:15px;padding:0 4px 8px;gap:8px}
+.hud .sc{font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.hud small{font-weight:500;color:#bdbdbd;font-size:13px}
+.lives{display:flex;gap:5px}.lives i{width:18px;height:18px;border-radius:4px;background:#4a4a4a;display:block;position:relative}
+.lives i.on{background:#e23b2e}.lives i.on::after{content:"";position:absolute;inset:3px 8px 3px 7px;border-left:2px solid #2b2b2b;transform:skewX(-18deg)}
+.stage{position:relative;margin:0 auto;width:min(100%,calc((100dvh - 250px)*1.25));aspect-ratio:400/320;border-radius:10px;overflow:hidden;background:#eef0ea}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pads{display:grid;gap:12px;align-content:center}.lp{grid-area:lp;justify-items:start}.rp{grid-area:rp;justify-items:end}
+.pad{width:74px;height:74px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#4a4a4a,#1d1d1d);box-shadow:0 5px 0 #121212,0 8px 14px rgba(0,0,0,.3);color:var(--or);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .05s}
+.pad svg{width:30px;height:30px}
+.pad.dn{transform:translateY(4px);box-shadow:0 1px 0 #121212}
+.mid{grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;font-size:13px;font-weight:500;line-height:1.25}
+.mid strong{font-size:17px;font-weight:800;letter-spacing:-.01em}.mid span{opacity:.85;max-width:150px}
+.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(20,20,20,.62);backdrop-filter:blur(3px)}
+.ov.show{display:flex}
+.card{background:#fff;color:#1f1f1f;border-radius:16px;padding:16px 16px 14px;width:min(100%,340px);max-height:100%;overflow:auto;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card img{width:min(170px,55%);display:block;margin:0 auto 6px;border-radius:8px}
+.card h2{margin:2px 0 6px;font-size:24px;line-height:1.1;font-weight:800;text-wrap:balance}
+.card p{margin:0 0 10px;font-size:14px;color:#4a4a4a}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--or);color:#fff;font:800 16px Rubik,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #b9480f}
+.btn.ghost{background:#efefef;color:#2b2b2b;box-shadow:0 4px 0 #cfcfcf}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.big{font-size:44px;font-weight:800;color:var(--or);line-height:1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.promo{background:#fff4ec;border-radius:12px;padding:10px 12px;text-align:left;font-size:13.5px;color:#3b3b3b;margin:10px 0 4px}
+.promo b{color:#1f1f1f}
+.promo ul{margin:6px 0 6px;padding-left:18px}.promo li{margin:2px 0}
+.promo .ct{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}
+.promo a{color:#d1520f;font-weight:700;text-decoration:none;white-space:nowrap}
+.keys{font-size:12.5px;color:#6b6b6b;margin-top:8px}
+.note{font-size:12.5px;color:#2b8a3e;min-height:18px;margin-top:6px}
+.foot{width:min(100%,760px);text-align:center;font-size:13px;color:var(--mut)}
+.foot a{color:var(--or);font-weight:700;text-decoration:none}
+@media (orientation:landscape) and (min-width:640px){
+  .console{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lp scr rp" "lp mid rp"}
+  .stage{width:min(100%,calc((100dvh - 210px)*1.25))}
+  .mid{flex-direction:row;gap:12px}.mid span{max-width:none}
+}
+@media (max-width:440px){.gt{display:none}}
+@media (max-width:380px){.pad{width:64px;height:64px}.mid span{display:none}.console{padding:10px;border-radius:22px}}
+@media (max-height:520px) and (orientation:landscape){.top,.foot{display:none}.app{padding:6px;gap:6px}.stage{width:min(100%,calc((100dvh - 110px)*1.25))}.mid{display:none}.console{grid-template-areas:"lp scr rp" "lp scr rp"}}
+@media (prefers-reduced-motion:reduce){.pad{transition:none}}
+</style>
+<script>
+(function(){var inTg=/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external&&window.external.notify;
+if(!inTg)return;var sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.async=true;
+sc.onload=function(){try{var w=Telegram.WebApp;w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes();w.setHeaderColor&&w.setHeaderColor('#F26A21');w.setBackgroundColor&&w.setBackgroundColor('#f2efea')}catch(e){}};
+document.head.appendChild(sc)})();
+</script>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">Фулфилмент <b>№1</b><span class="gt"> · Лови коробку</span></div>
+    <div class="tbtns">
+      <button class="ib" id="bSnd" aria-label="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndW" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button class="ib" id="bPause" aria-label="Пауза"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    </div>
+  </div>
+
+  <div class="console">
+    <div class="scrwrap">
+      <div class="hud">
+        <div><div class="sc" id="score">0</div><small>отгружено</small></div>
+        <div style="text-align:center"><small>брак</small><div class="lives" id="lives"><i></i><i></i><i></i></div></div>
+        <div style="text-align:right"><div class="sc" id="best">0</div><small>рекорд</small></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="Игровое поле: склад с четырьмя конвейерами"></canvas>
+
+        <div class="ov show" id="ovStart">
+          <div class="card">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCADKARgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD16iikoGLRRRQIKKKKACiiigAooooAKKKKACiikoGLRSUtAmFFFJRcELRSUtAwooooAKKKKACiiigAooooAKKKKACiiigQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFACUtFVrzULSwj33M6xj0J5P4VMpKKu2UouTskWahubqC0iMlxKsajuxxXK6j4zd8pp8WwdPMk6/gK5u5uri7lMlxM0jHuxry6+Z04aQ1Z62HymrU1novxOq1Dxmq5TT4tx/56OMD8BXNT6nfXM4nkupC46ENjb9Kq0+OKSVwkaM7HoqjJNeLVxdetLV/ce7SweHoR0X3m9p3i+8tsJdKLhPXo3/ANeuo0/W7HUsCCXEn/PNuG/+vXMaf4Qurja92wt0P8PVj/hXSW9hpehwGUBI8DmSQ/Mfx/wr2ME8Uleo/d8zw8csI3akve8tjSFLXMXnjSCOQLaQGYA8ux2g/StHTvEmn6hhRJ5Mh/gk4z9DXfHF0JS5VLU4ZYOvCPO46GtRSZBpa6TlCiiigQUUUlAxaKKKACiiigAoopKAFooooEFFFFABRRRQMKKKKBCUtFFAwopKKBAaRm2qWwWwOg6mlrN8QXU9npEk9u+yRWXBx71FSahFyfQuEHOaiupg6v4qvlle3t4GtccbpB81c1NNLO5kmdpHbqWOTXSweJbO+iEGsWit28xRn9Oo/Ckn8L295GZ9Iu0kQ/wMf6/4187XhUxHvQnzeR9Nh50sL7tSHK++/wCJy4qaC2mupRHBE0jnsozXU6d4NC4fUJdx/wCecZ/ma3C2m6Lbf8srdB2HU/40qWWya5qrsh1s1gny0VzM53TvBssmJL+Ty1/55pyfxNdAkOl6Hb7gIoFHVm+8f6msDUfGTtmPT49oP/LSTr+Arm7i5nu5TJcStI/qxrZ4nDYbSirvuYRwuKxTvXlZdjp9R8ZdY9Pi9vMkH8hXNXV5cXspkuZmlb/aPSoKK82tiqtZ+8z1aGDo0F7q1DFH40+KKSeQRxRs7noqjJresvCcrJ5+ozLaxjkrn5v8BU0qFSr8KLr4mlSXvspaZr2pWLrHDI0ydony35d67uwuZrq1WWe2a3c9UY5rmm1jR9FUx6ZbieUdZD0z9aueGdVu9UubprmQEKBtUDAXrXt4Op7Oapud2z57G03Vg6safKl97+R0dFJS17J4wUlLRQAUUUUAFFFFAhKWiigYUUUUAFFFFAgooooAKKKKACiiigAoopKAA1keKudAn+q/zrYrG8Vf8gCf6r/OsMT/AAZeh04X+PD1R5+a1vDLuuu26hyAxO4A9eDWV3rT8OEDXrYk45P8jXyWGbVaPqfY4tJ0J+h6JnAz6Vyt3pFhr8j3FjfETg/MjnIz9DyK6k/dP0ry1pHjuXdGKMHJBBwRzX0GYVowUVNXTPm8toSqOThKzRPfaRe6c2LiEhezryp/GqeK6Cx8WXMS+TexrdRdCT97H9a1IdM0LVYTqUUbxxJnzEHyjjrkf4V5KwtOt/Bl8mey8ZVoaV4/NbHI29rPdyCO3iaVj2UdK37XwokMf2jVbpYEHJQHn86W58U29pH5GjWqxp/fZcfpWBdXtzfS+ZczNI3ueB9BSth6P95/gP8A2rEbe5H8TopfEWnaZGYNItFY95GGAf6msC91K81Bt1zOzjsvRR+FVaKwq4upU0vZdkdFHBUqWtrvuwFdV4I/113/ALq/1rla6rwR/rrv/dX+ta5f/vMTLM/91kddS0lLX1p8aFFJRQAtFFJQAtFFFABRRRQIKKKKBhRRRQIKKKKACiiigAooooAKKKKACsbxV/yL8/1X+dbNY3ir/kAT/Vf51z4n+DL0OnC/x4eqPP6UEqwZSQR0IpKWvi72PurXNPT/ABBf2MmTK00Z6o5z+XpWa7b5Gbpkk0lFayqznFRk72MoUacJOUVZsK67w9x4WvP+B/8AoNcjmuv8Pf8AIrXn1f8A9Brsy/8Aiv0Zw5n/AAl6o4/tRRRXA9z01sL2ooopDErqvBH+uu/91f61yprqvBH+tu/91f613Zf/ALzE87M/91kddS0lLX1p8aFFFJQAUUtJQAtFFFABRSUtABRRRQAUUUUCCiiigAooooAKKKKACiiigYVjeKf+QBP9V/nWvJIkUbSSOqIoyzMcAfjWXrsbajoUosytxvwV8tgQwz2NYYhN0ZJdjfDtKtFvujzzuaWldGjco6lWHBBGCKbXxbTW592mmroWiiikMSuw8O/8irefV/8A0GuQrr/D3/Iq3n/A/wD0GvRy/wDiv0Z5eZ/wl6o48UtIOlHSvPe56a2FopKKQwrqvBH+uu/91f61ytdh4MtJ4FuJpYmSOQDYzDGa9HLot4hNI8zNJJYaSbOooqOC4guAxgnjmCnDGNw2D6HFS19WfHhRSUtABSUtFABRSUtABRRRQAUUUUAFFFFABRSUUCFooooASloooAa7pEjSSMERRlmY4AFYnifWNT0rThc6VpRvywyXDZEY9cDk/hVvxIM+GdT/AOvWT/0E14voHjHWfD5Vba5MkHeCb5k/D0/CgCvrHiTWNdlJ1C8d1B4hHyov/Af8aNE8S6t4fk3afdMiE5aJvmRvqK7X7f4O8cjZfRDSNSbgSghQx/3uh+hwa53xB4A1jQg00afbrQc+dAMlR7r1H15oGdVp/jXw/wCJFWDW4BYXZ4EwPyE/73b8asah4XuYE8+zcXcDchk64/r+FeS1s6H4r1fw9IPsV0TD3gk+aM/h2/CuOvg6VZaqzOzD42tQ+F6djp2BVipBBHUGkrWsPF3hvxQqxanENOvjwHJwjH2b/Gn6h4YvbNTNARcwYyGTrj6f4V4NfLqtLVao+iw2aUq2ktGY1df4e/5FW8+r/wDoNch0yDxXX+Hv+RWvPq//AKDSy/8Aiv0Y8zd6K9Ucf2opccVoafol9qbDyIiI+8jcD/69ccacqkrRVzvnVhSjebsZ1aem6DfamwMceyM/8tH4H4etXLu58M+Elzfzi+vhyII8MQfp0H41xuv/ABC1jWQ0Fu32C0PHlwnDEe7f4Yr2MPlT+Kq/keFic4+zRXzOwvdT8MeEflmk/tC/X/lmmDtPv2X+dcVr/jzWdc3Q+b9ktDx5EBxke7dTXM55z3rV0Tw1q3iGYJYWrNHnDTP8qL+P+Fe3TpQpq0VY8GpVnUlebuVdP1O90q4FxYXUlvIO6NjP1HQ/jXq3gjxXruulY73SjJCOt8nyL+IPX8Kxk8PeFPBaibXroalfDlbZBkA/7v8AVqx9e+I2qamhtrADTbToEh4cj0LdvoK0Mz2RJY5CwR1YodrbTnB9DT64j4Ukt4YuGJJJu2yT3+UV21AxaSjNFAgoopaBiUtFFABRRRQAlFFFAgoopaAEopaSgYtJS0lAGd4j/wCRa1P/AK9ZP/QTXz0DkV9KsqupV1DKRggjINcZ4g+GmlaoWn08/wBn3B7IMxMfde34UCPI7S1nvruO0tYzLPM21EH8R9K6DSPFniDwncm1kMjRocNaXQPH0zyPw4q7o/hjV/D/AI30pb21YRm5AWZPmjbg9+3416lq+gaXrsHlajaJNgfK/R1+jdRQM4PzPBvjo/OP7H1R+/Chz/Jv0Nczr/gbWtBLSND9ptQf9fAMgD3HUVD4w0GHw5rz2FvM8sWxZFLjkZ7cdas6B491nQtsJl+2WgGPInJOB7HqP5UCOZre0LxlrOgMqW9z5tuOtvN8yfh3H4V1f2Xwb46G61f+x9UfqhAUOfp0b8MGuT1/wbrHh5i1xbma37XEPzJ+PcfjQM7ux8SeGfFm2K5H9m37f3iAGPs3Q/jXT6do0ljpNxY+Yr+bu2MO4I4rwAcVs2Xi3XtPsXsrfU5khYYAJyU/3SeR+FY+wp83PbU2+sVOTkvoej3K+HPCab9XulubrGVgUZJ/4D/U1yGu/EjVdSVrawA0606ARn94R7t2/CuQkkeaRpZXZ3Y5ZmOST71c0rRdR1y48jTrV52HUgfKv1PQU6VGFJWgrE1a1Sq7zdykWJJZiSScknvWjo/h/VNemMenWjygfekPCL9W6V2Vv4L0DwxAt54r1BJZsbltIjwfbHVv0FUtY+JNzJB9h0C2TTLQDAZVG8j2xwtamRfi8KeGfCUS3Xia+W8usZW0j6Z/3ep/HArM1v4j6heRfYtHiXTLQfKnlgeYR6ZHA/CuUj8y/v0EsrNJPIqtIx3E5OMn1r23QfBGi6AFeKD7Rcj/AJeJwGIPsOgoA8Xv9O1GySGfULeWL7UC8bS/ecDqeee/eqfWvTvihp17qmr6VbWNtJcSmKT5UXOPmHX0pPD/AMKkULca9Nvbr9mhPA/3m/woA0fhR/yK8/8A19t/IV29Q2dlbWFsttaW8cEKfdSNcCpqBhRS0lABRS0UCEooooAO9FLRQMKSiigBaKKSgApaSloAKKKSgBaSlooEJ9aKDRQM8h+Klncr4kF6YJPs7wIol2/KSM5GfWuHr6TmhiuImimjSWNxhkdQQR7g1w3iD4XWN5uuNHk+xTdfJbmJvp3WgDhbXwZq9/oEWsWEYukdmDRIf3i7TjOO/wCFXtE8f6zoLfY71Te26/K0Fxw6j0BPP4GvSPBGmXmj+GIbG+i8qeOSTKgg8FuDmqfxA0bTrnw3e6hJZxm7gj3JMBhhyOp7/jQI506P4Q8bL5ulXA0rUmGTAwwGP+70P1WuavfAXiOzvltRp73Bc4SSH5kb8e341zykowZSQwOQQehrprD4ieI7Gya1W7WYEYSSZdzx/Q9/xzQBt2fgLStBgW/8W6lGoxlbWNuvt6t+FVtV+JBitjYeGbJNNtl4Eu0bj7gdB9eTXG3d7dX9w1xd3Ek8rnl5Gya7b4W6Np+o3V9c3tqlw9ts8rzBkKTnJx0PSgDG0nwjr/iic3codIn5e7uSfm+nc1zjDDEZzg4zX0kw+QgAdMAV5foXwsuLhxca3N9njzn7PEQXI9z0H60AcVolpc3usWsVrBJM4lViEXOACMk+lfQ561T0zSdP0e2Fvp9rHbp32jlvqepq7QAmOc96BS0UDCiiigBKWikoAKWkooAWkpaKACiiigApKWigAooooAKKSloAKSlpKAFoopKAFpKKWgBKWkpaAErM8SafPq3h29sLYoJp49qbzgZyDz+ValJQI+eNV0bUdFuPI1G1kgfsWGVb6Hoao19H3dna39u1vd28c8TdUkXIrib74T6ZNfJLaXk1tbk5khxu/wC+Sen45oA8qhgmuZlhgieWRzhURSSfwr1z4ceGtS0G3u5tRjWI3WzZHuyygZ6+nWui0bw7pWgweVp9okZx80rcu31atSgBKKKWgBKWkpaBhRRRQAUUlLQAUlLRQAUUUlAC0UUUAFFFFABRSUtAFLUtX07SIlk1G8itlY4XzGwW+g6muX1r4m6Tp6RHTtuplyQ4RymzGMdR3rkfiMXvvHiWjuRGqQxL/shuuPzo8f8AhPTfDENi1i8zNMXD+a+c4x0/OgDvbH4geHbm0gkn1GK2mkQF4nz8h7gnFdHFNFPEssMiyRuMq6HII9jXkWq+D9Os/AFvr8Dz/apEiZ1Z8r83B4qzo17rVv8AC57zTL14XsbtsgKD+7OMjn0JzQB6vScVyHg7xW194PuNR1KcST2BfzmIAJAGV6flWZ8O9c1/xFqtzNfXzPZwL9zYoBZjwOB2Gf0oA9DpK8on8WeL9c8S3Wn6HOEEbuI40CD5FOMktTtC8TeKP+E1tdH1W/dgJzHNHtTHQ8ZAoEeq1zf/AAm9h/wlP/CPfZrj7R5vleZ8uzOM+ua5TxF4u8S3XjCbQtDk8ny5PKjVVXLsBkkk/jXKhfEA8abN/wDxO/PxnK/fx69OlAz3mivL/D3i7xLa+L4tE1yXzfMk8qRHVcoSOCCvWrQ8Tayfih/ZBvm+xfatnlbRjbtzjOM0CPRqK8n8X/EPU11ya20W98m1t/3e9VB8xh1PI6dq7fUdcuNM8CDV2KvdfZY2BYcF2AGSPqaAOhoryCz17x9qWlXOq216xtLfd5r4jXGBk4GM9K2/B3ibWdT8P69dXl60strDuhYqBsO1jngewoA9Epa8i8J+PdYl8R2cGq6gZbSZvLYMqjBPQ8D1xXQfEfxZfaJLaWOmXHkTODJKwUE7egHPvmgDvaK890LxdqQ+H+pa1dz/AGm6gmKRF1AAztAyBjjJzWPpWofEPX7GW/sL7dCrFSconIGSAMUAetUV514L8Y6rqtnq1vfzCWe1tWmhl2gMCAeD2POKf8N/E2q61dXyarf+cscaMgcKuCSc9KAPQqSvN7jxTrA+JqaTHfk2JukTywq4KkDIziq3iLUPH+jm6vpbow2KzlYyDGcKSdvHXpQB6jTJ5lggkmYEhFLED2rzDw7qPj7Whb30F201l5wWQkxjIBG7jr0r0rU8f2bdY6eU38qmbtFsqKvJIzdP8UWeoXa2yRyRs/3S+ME+lSap4ittKuhbyxSuxUNlMYwa4KAyxMtxEOYWB3eh7Vp6/ejULu2uU4DwLn2OTkV4UMxqOm299PuPfnltJVkl8LT+87xriFAC8qJkZAZgKZcX1ta25uJpkWMd89fpXFzpaXGv3a6jMVRVOwk45AGBVnQdLTWNGkhmdlWKfKY5xxziuyOMnOXLFa/5HDLBwhBTlLTS/wAzWtfFdnd3kdtHDKDI20MQMVu15/aQJa+K4oI87I7jaM16BWuCrVKsZe03TsZ46hTpSj7PZq4lFLRXccIlFLRQB5L8TNMv7XxRHrEULvBIsZV1UkK69j6dBWL4r8XXniiK1W7so7c25YhkJ+YnGev0r3MjPvWXrPhvS/ECRJqVuZFhJKBXKYz16fSgDyO+8X3+peFrfw+tgixRqiiRNxZwvSvQfAehy2/gprPUYShvWdnjcYIVhgZH05rqLKyt7CzhtLaMLFAgRAeSAPeqfiPWR4f0SfU2gM/k7fkDbc5IHXB9aAPFLie78Of2zoB+5M4jkPsjZB/Efzr0rw0bTwV4DhutRYxG5PmuQpJ3MPlH5AVxdtFcfEDxwLv7F5NsWUzgchEX1PcnpXrmp6PYazZfYr+3EtvuDBNxXBHTpQB5n8KImn8SX90QTsgPPuzf/WNRQf8AJZTz/wAvzf8AoJr07SdD03QrdoNNtFt0c5bBJLH3J5NQL4V0VNYOrrZD7aX8zzd7fe9cZxQI8ymv7fSPi1Pe3pKQRXbF225wCuAcfjVf+29P/wCFm/2wZ/8AQftXmebtP3duM4616pq/hPQ9cuFuNQsElmAxvDFSR6HB5rzf/hED/wALC+yf2Tcf2P8AadudrbNmP73196AIk1CDWvizb3lmTJDJdoUO3GQFGTj04rP8W3dxZePNTuIG2SrOdrAcjK44/OvXdK8KaFotybmw09IpiMeYWLED2yeKbL4Q0GfUzqc2npJdNIJC7M3LeuM47UAeSeJPDh8P6FpJmBF5diSWUf3R8u1fwB/M11XjXWrWLwJYaMXP2ya3t5Nm3jYB1z9RXcax4d0nXjEdTtBceTnZl2XGevQ+1Vr/AMG6BqckMl5YCVoIlij/AHjDCL0HB5oA5vw3bmL4RXbMu0ywXEn1HP8AhWN8P/8AkVfE/p9n/wDZHr1B7C1k046cYVW1MflGNeBsxjFUrDwxo+mWtza2dmIobtdsy72O8YI7njqaAPE7LSmufDV7qkeRJYTxEkf3WB5/A4rRme48VjWfEF6MC0tkC46bjhQP0J/GvWbPwrolhZXNlbWKpb3a7Zo97EOPxNLB4V0S20ufTIbFUtLk5lj3N8x475z2oA830lGk+EWr7QflugT9AU5rH0K20aexdtQ8R3Gmy7yBCkbMCMdcivZrDQdL0ywlsLSzRLWYkyRMSwbIwc59gKym+HfhVnLHSwM9hM4A/WgDnvCWmaBZ2OtzaTqkmoS/Y2V2aLYEBB6eucfpXI+DfCn/AAlU9zGbw232dFbcE3bsnFev6Z4Y0fR4biGwsxCl0u2b52O8c8cn3NO0jw3pGgvI+mWYt2lAV/nZsgdOpNAzyXTtJ/sT4l2emibzRb3iDzMY3ZGen416B8ThnwZN/wBd4/51rt4W0WTWP7XayBvfMEnm72+8OhxnFW9T0uz1mzNnfw+dAWDFNxHI6dKAOb+F/wDyJsf/AF8SfzFdNqP/ACDLn/rk38qbpmlWWj2Ys9PgEMAYsEDE8nr1qzJGssbRuMq4IYeoqZK6aHF2kmcP4asl1C31C2YD54lw3oecVjSRvFMYZAQyNtIPbmvR7HSrLTi5tYfLL4DfMTUdxoOmXU7TzWwaRjliGIzXjyy6UqcUnqj24ZnFVZu2j/MxtSsdRubtmj0q3miAGx2HLcd+a19DjuobEx3VrFbMG+VYxgEetaQAAAHQUV6FPDKE+e55lTEOcFC2hwq/8jn/ANvVd3VAaLYC++2+R+/3bt249av1OFoSo81+ruViq6rctuisFFFFdhyBRRRQIKKKKACmuiSKUdFdT1DDINOooAakaRrtjRUHoqgCnUUUDCiiigApOaWigBKWiigAooooASilpDQAUYpaKAEopaKAEpaQUtABRRRQAUUUUAJS0UUAFJS0UAFFFFABRRRQB//Z" alt="Логотип Фулфилмент №1">
+            <h2>Лови коробку!</h2>
+            <p>Коробки едут по четырём конвейерам. Подставляйте лоток под нужный и не роняйте товар. Три коробки в брак — смена окончена.</p>
+            <p style="margin:0 0 8px">Красная коробка <b>CN</b> — груз из Китая: <b>+3</b> очка.</p>
+            <button class="btn" id="bStart">Начать смену</button>
+            <noscript><style>#bStart,.keys{display:none}</style><p style="margin:8px 0 0;color:#c0392b;font-weight:700">Файл открыт в режиме просмотра, где игры не работают. Откройте игру по ссылке в браузере.</p></noscript>
+            <div class="keys">Касайтесь кнопок или углов экрана. На компьютере: Q · A · P · L или стрелки.</div>
+          </div>
+        </div>
+
+        <div class="ov" id="ovPause">
+          <div class="card">
+            <h2>Перерыв</h2>
+            <p>Конвейер остановлен, коробки ждут.</p>
+            <button class="btn" id="bResume">Продолжить</button>
+          </div>
+        </div>
+
+        <div class="ov" id="ovOver">
+          <div class="card">
+            <h2>Смена окончена</h2>
+            <div class="big" id="final">0</div>
+            <p id="finalTxt" style="margin-bottom:4px">коробок отгружено</p>
+            <div class="row">
+              <button class="btn" id="bAgain">Ещё смена</button>
+              <button class="btn ghost" id="bCopy">Скопировать результат</button>
+            </div>
+            <div class="note" id="copyNote" aria-live="polite"></div>
+            <div class="promo">
+              <b>Пока вы ловите коробки, мы упакуем и отгрузим ваши.</b>
+              <ul>
+                <li>Склад в ТК «Южные Ворота», здание КАРГО</li>
+                <li>Отгрузки на WB, Ozon, Яндекс Маркет и Авито</li>
+                <li>Приём и проверка грузов из Китая</li>
+                <li>Хранение первые 14 дней бесплатно</li>
+              </ul>
+              <div class="ct">
+                <a href="https://fullfilment-1.ru" target="_blank" rel="noopener">fullfilment-1.ru</a>
+                <a href="https://t.me/ful_1_uzhnie_vorota" target="_blank" rel="noopener">Telegram</a>
+                <a href="tel:+79299790263">+7 (929) 979-02-63</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pads lp">
+      <button class="pad" data-p="0" aria-label="Верхний левый конвейер"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h10l-3.5 3.5 7.5 7.5-3 3-7.5-7.5L5 15z"/></svg></button>
+      <button class="pad" data-p="1" aria-label="Нижний левый конвейер"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 19h10l-3.5-3.5 7.5-7.5-3-3-7.5 7.5L5 9z"/></svg></button>
+    </div>
+    <div class="mid"><strong>Фулфилмент №1</strong><span>Южные Ворота · WB · Ozon · Я.Маркет · Авито</span></div>
+    <div class="pads rp">
+      <button class="pad" data-p="2" aria-label="Верхний правый конвейер"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5H9l3.5 3.5L5 16l3 3 7.5-7.5L19 15z"/></svg></button>
+      <button class="pad" data-p="3" aria-label="Нижний правый конвейер"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H9l3.5-3.5L5 8l3-3 7.5 7.5L19 9z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="foot">Брендированная мини-игра · <a href="https://fullfilment-1.ru" target="_blank" rel="noopener">fullfilment-1.ru</a></div>
+</div>
+
+<script>
+{
+const W=400,H=320,STEPS=5;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+// Конвейеры: 0 верх-лево, 1 низ-лево, 2 верх-право, 3 низ-право
+const CH=[[16,62,122,112],[16,152,122,202]];
+const chute=i=>{const c=CH[i%2];return i<2?{x1:c[0],y1:c[1],x2:c[2],y2:c[3]}:{x1:W-c[0],y1:c[1],x2:W-c[2],y2:c[3]}};
+const CATCH=[[140,128],[140,218],[260,128],[260,218]];
+const MSG=['Партия ушла на Wildberries','Поставка на Ozon собрана','Яндекс Маркет принял отгрузку','Заказы с Авито упакованы','Груз из Китая принят и проверен'];
+let st='start',pos=0,score=0,miss=0,best=0,boxes=[],fx=[],toast=null,acc=0,last=0,holdUntil=0,tickN=0,snd=true,ac=null,caughtFlash=0,anim=0;
+try{best=+localStorage.getItem('ful1_box_best')||0;snd=localStorage.getItem('ful1_box_snd')!=='0'}catch(e){}
+$('best').textContent=best;
+const setSndIcon=()=>{$('sndW').style.display=snd?'':'none'};setSndIcon();
+
+function beep(f,d,type,vol){if(!snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=vol||.05;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+const tickMs=()=>220+380*Math.exp(-score/80);
+function lives(){$('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<miss?'on':''}"></i>`).join('')}
+function hud(){$('score').textContent=score;$('best').textContent=best;lives()}
+
+function reset(){score=0;miss=0;boxes=[];fx=[];toast=null;acc=0;tickN=0;holdUntil=performance.now()+600;pos=0;hud()}
+function start(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{ac&&ac.resume()}catch(e){}
+  reset();st='play';show(null);beep(660,.12);setTimeout(()=>beep(880,.15),130)}
+function show(id){for(const o of ['ovStart','ovPause','ovOver'])$(o).classList.toggle('show',o===id)}
+function pause(){if(st!=='play')return;st='pause';show('ovPause')}
+function resume(){if(st!=='pause')return;st='play';show(null);last=performance.now();holdUntil=last+400}
+function over(){st='over';if(score>best){best=score;try{localStorage.setItem('ful1_box_best',best)}catch(e){}}
+  hud();$('final').textContent=score;$('finalTxt').textContent=word(score)+(score>=best&&score>0?' · новый рекорд!':'');$('copyNote').textContent='';
+  beep(300,.2,'sawtooth');setTimeout(()=>beep(200,.35,'sawtooth'),220);setTimeout(()=>show('ovOver'),700)}
+function word(n){const a=n%10,b=n%100;return (a===1&&b!==11?'коробка отгружена':(a>=2&&a<=4&&(b<12||b>14))?'коробки отгружено':'коробок отгружено')}
+
+function say(t){toast={t,until:performance.now()+1600}}
+function tick(){
+  tickN++;
+  for(const b of boxes)b.s++;
+  const done=boxes.filter(b=>b.s>=STEPS);boxes=boxes.filter(b=>b.s<STEPS);
+  for(const b of done){
+    if(b.c===pos){const prev=score;score+=b.v;caughtFlash=performance.now();fx.push({k:'plus',c:b.c,v:b.v,t:performance.now()});
+      beep(b.v>1?1046:784,.08);
+      if(Math.floor(score/25)>Math.floor(prev/25))say(MSG[Math.floor(score/25-1)%MSG.length]);
+      if((prev<100&&score>=100)||(prev<300&&score>=300)||(prev<600&&score>=600)){if(miss){miss=0;say('Склад без брака — штрафы сняты')}}
+      if(score>best){best=score;try{localStorage.setItem('ful1_box_best',best)}catch(e){}}
+    }else{miss++;fx.push({k:'fall',c:b.c,v:b.v,t:performance.now()});beep(140,.3,'sawtooth',.07);buzz(120);holdUntil=performance.now()+1000}
+  }
+  hud();
+  if(miss>=3){over();return}
+  if(done.some(b=>b.c!==pos))return;
+  const maxB=Math.min(5,2+Math.floor(score/10));
+  const p=Math.min(.85,.55+score/300);
+  if(boxes.length<maxB&&!boxes.some(b=>b.s===0)&&Math.random()<p){
+    boxes.push({c:Math.floor(Math.random()*4),s:0,v:score>10&&Math.random()<.08?3:1});
+  }
+  if(boxes.length)beep(1800,.015,'square',.012);
+}
+
+function setPos(p){if(p<0||p>3)return;pos=p;if(st==='start')return;document.querySelectorAll('.pad').forEach(b=>b.classList.toggle('dn',+b.dataset.p===p));setTimeout(()=>document.querySelectorAll('.pad.dn').forEach(b=>b.classList.remove('dn')),110)}
+
+// ---------- Рисование ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function boxSprite(x,y,a,v,broken){
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  const red=v>1,f=red?'#d7262e':'#F26A21',top=red?'#f04a4f':'#ff9149',side=red?'#a51b21':'#c9521a';
+  if(broken){ctx.rotate(.35)}
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-11,9,24,4);
+  ctx.fillStyle=side;ctx.beginPath();ctx.moveTo(8,-6);ctx.lineTo(13,-11);ctx.lineTo(13,5);ctx.lineTo(8,10);ctx.fill();
+  ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(-10,-6);ctx.lineTo(-5,-11);ctx.lineTo(13,-11);ctx.lineTo(8,-6);ctx.fill();
+  ctx.fillStyle=f;ctx.fillRect(-10,-6,18,16);
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-3,-6,4,7);ctx.beginPath();ctx.moveTo(-3,-6);ctx.lineTo(2,-11);ctx.lineTo(6,-11);ctx.lineTo(1,-6);ctx.fill();
+  if(red){ctx.fillStyle='#fff';ctx.font='800 8px Rubik,sans-serif';ctx.textAlign='center';ctx.fillText('CN',-1,8)}
+  if(broken){ctx.strokeStyle='#2b2b2b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-6,-6);ctx.lineTo(-1,1);ctx.lineTo(-5,4);ctx.lineTo(0,10);ctx.stroke()}
+  ctx.restore();
+}
+function drawBg(){
+  ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,W,H);
+  // задняя стена со стеллажом
+  ctx.fillStyle='#e2e5dc';ctx.fillRect(0,0,W,250);
+  ctx.strokeStyle='#d0d4c8';ctx.lineWidth=2;
+  for(const y of [100,150,200]){ctx.beginPath();ctx.moveTo(150,y);ctx.lineTo(250,y);ctx.stroke()}
+  ctx.globalAlpha=.25;for(const [x,y] of [[160,88],[184,88],[226,138],[160,188],[208,188],[232,188]])boxSprite(x,y,0,1);ctx.globalAlpha=1;
+  // вывеска
+  rr(132,10,136,26,6);ctx.fillStyle='#2b2b2b';ctx.fill();
+  ctx.font='800 13px Rubik,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  const w1=ctx.measureText('ФУЛФИЛМЕНТ ').width,w2=ctx.measureText('№1').width,x0=200-(w1+w2)/2;
+  ctx.fillStyle='#fff';ctx.fillText('ФУЛФИЛМЕНТ ',x0,24);ctx.fillStyle='#F26A21';ctx.fillText('№1',x0+w1,24);ctx.textAlign='center';
+  ctx.textBaseline='alphabetic';
+  // пол
+  ctx.fillStyle='#d6d9cf';ctx.fillRect(0,250,W,70);ctx.fillStyle='#c9cdc1';ctx.fillRect(0,250,W,3);
+  ctx.strokeStyle='#e9c94a';ctx.lineWidth=3;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(0,306);ctx.lineTo(W,306);ctx.stroke();ctx.setLineDash([]);
+}
+function drawChute(i){
+  const c=chute(i);ctx.strokeStyle='#3a3a3a';ctx.lineWidth=3;
+  // стойки
+  ctx.beginPath();ctx.moveTo(c.x1,c.y1+4);ctx.lineTo(c.x1,i%2?262:150);ctx.moveTo(c.x2,c.y2+4);ctx.lineTo(c.x2,i%2?262:150);ctx.stroke();
+  ctx.lineCap='round';ctx.lineWidth=10;ctx.strokeStyle='#2b2b2b';ctx.beginPath();ctx.moveTo(c.x1,c.y1);ctx.lineTo(c.x2,c.y2);ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle='#5a5a5a';ctx.beginPath();ctx.moveTo(c.x1,c.y1-3);ctx.lineTo(c.x2,c.y2-3);ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle='#8a8a8a';const off=(anim/120)%1;
+  for(let k=0;k<8;k++){const t=(k+off)/8;ctx.beginPath();ctx.arc(c.x1+(c.x2-c.x1)*t,c.y1+(c.y2-c.y1)*t,1.6,0,7);ctx.fill()}
+}
+function boxXY(b){const c=chute(b.c),t=(b.s+.5)/STEPS,a=Math.atan2(c.y2-c.y1,c.x2-c.x1);
+  return {x:c.x1+(c.x2-c.x1)*t,y:c.y1+(c.y2-c.y1)*t-13,a:b.c<2?a:a-Math.PI}}
+function drawWorker(now){
+  const right=pos>=2,up=pos%2===0,cx=200,dir=right?1:-1;
+  // паллета как в логотипе
+  ctx.fillStyle='#3a3a3a';ctx.fillRect(152,266,96,7);ctx.fillStyle='#2b2b2b';for(const x of [154,192,230])ctx.fillRect(x,273,16,9);ctx.fillRect(152,282,96,5);
+  // ноги
+  ctx.fillStyle='#34373c';ctx.fillRect(186,226,11,40);ctx.fillRect(203,226,11,40);
+  ctx.fillStyle='#1d1d1d';rr(182+(right?4:-2),260,18,7,3);ctx.fill();rr(199+(right?4:-2),260,18,7,3);ctx.fill();
+  const [tx,ty]=CATCH[pos],hy=ty+8,bend=(up?8:-6);
+  const armTo=(sx,sy,hx2,hy2)=>{ctx.lineCap='round';ctx.lineWidth=9;ctx.strokeStyle='#4a4e55';ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+hx2)/2,(sy+hy2)/2+bend,hx2,hy2);ctx.stroke();ctx.lineCap='butt';ctx.fillStyle='#f0c19c';ctx.beginPath();ctx.arc(hx2,hy2,5,0,7);ctx.fill()};
+  armTo(200-dir*8,174,tx-dir*20,hy+2);
+  // корпус и жилет
+  rr(176,160,48,72,12);ctx.fillStyle='#4a4e55';ctx.fill();
+  rr(180,166,40,56,8);ctx.fillStyle='#F26A21';ctx.fill();
+  ctx.fillStyle='#ffe3cf';ctx.fillRect(180,196,40,5);ctx.fillRect(180,208,40,5);
+  ctx.fillStyle='#fff';ctx.font='800 11px Rubik,sans-serif';ctx.textAlign='center';ctx.fillText('№1',200,188);
+  // лоток
+  ctx.save();ctx.translate(tx,ty+4);ctx.rotate(dir*(up?-.12:.12));
+  const glow=now-caughtFlash<180;
+  ctx.fillStyle=glow?'#ffd23f':'#2b2b2b';ctx.beginPath();ctx.moveTo(-24,-9);ctx.lineTo(24,-9);ctx.lineTo(18,7);ctx.lineTo(-18,7);ctx.fill();
+  ctx.fillStyle=glow?'#fff2b8':'#F26A21';ctx.fillRect(-24,-10,48,4);ctx.restore();
+  armTo(200+dir*16,176,tx-dir*12,hy);
+  // голова
+  const hyy=140+(up?-2:2);
+  ctx.fillStyle='#f0c19c';ctx.beginPath();ctx.arc(cx,hyy,17,0,7);ctx.fill();
+  ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(cx+dir*7,hyy+(up?-2:2),2.2,0,7);ctx.fill();
+  ctx.strokeStyle='#8a4b2b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx+dir*6,hyy+6,5,dir>0?.2:Math.PI-1.4,dir>0?1.4:Math.PI-.2);ctx.stroke();
+  // кепка
+  ctx.fillStyle='#F26A21';ctx.beginPath();ctx.arc(cx,hyy-3,17.5,Math.PI,0);ctx.fill();
+  ctx.fillRect(cx+(dir>0?6:-26),hyy-6,20,5);
+  ctx.fillStyle='#fff';ctx.font='800 9px Rubik,sans-serif';ctx.fillText('1',cx-dir*2,hyy-8);
+}
+function drawFx(now){
+  fx=fx.filter(f=>now-f.t<1400);
+  for(const f of fx){const e=now-f.t,[cx,cy]=CATCH[f.c];
+    if(f.k==='plus'){ctx.globalAlpha=Math.max(0,1-e/700);ctx.fillStyle=f.v>1?'#d7262e':'#F26A21';ctx.font='800 16px Rubik,sans-serif';ctx.textAlign='center';ctx.fillText('+'+f.v,cx,cy-18-e/25);ctx.globalAlpha=1}
+    else{const x=cx+(f.c<2?-6:6),t=Math.min(1,e/380),y=cy-6+(276-cy)*t*t;
+      boxSprite(x,y,t*(f.c<2?-1.2:1.2),f.v,t>=1);
+      if(t>=1){ctx.globalAlpha=Math.max(0,1-(e-380)/1000);ctx.fillStyle='#d7262e';ctx.font='800 14px Rubik,sans-serif';ctx.textAlign='center';ctx.fillText('брак!',x,244);ctx.globalAlpha=1}}
+  }
+}
+function drawToast(now){
+  if(!toast||now>toast.until)return;const a=Math.min(1,(toast.until-now)/300);
+  ctx.globalAlpha=a;ctx.font='700 13px Rubik,sans-serif';const w=Math.min(380,ctx.measureText(toast.t).width+24);
+  rr(200-w/2,44,w,26,13);ctx.fillStyle='#2b2b2b';ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(toast.t,200,61);ctx.globalAlpha=1;
+}
+function draw(now){
+  drawBg();for(let i=0;i<4;i++)drawChute(i);
+  for(const b of boxes){const p=boxXY(b);boxSprite(p.x,p.y,p.a,b.v)}
+  drawWorker(now);drawFx(now);drawToast(now);
+}
+function loop(now){
+  const dt=Math.min(100,now-(last||now));last=now;
+  if(st==='play'){anim+=dt;if(now>=holdUntil){acc+=dt;const tm=tickMs();while(acc>=tm&&st==='play'){acc-=tm;tick()}}else acc=0}
+  else if(st==='start'){anim+=dt*.5;acc+=dt;if(acc>900){acc=0;pos=(pos+1)%4}}
+  draw(now);requestAnimationFrame(loop);
+}
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+
+// ---------- Управление ----------
+document.querySelectorAll('.pad').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();setPos(+b.dataset.p)});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+cv.addEventListener('pointerdown',e=>{if(st!=='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;setPos((x<.5?0:2)+(y<.55?0:1))});
+let side=0,lvl=0;
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase(),m={q:0,a:1,p:2,l:3,'7':0,'1':1,'9':2,'3':3,'й':0,'ф':1,'з':2,'д':3};
+  if(k in m){setPos(m[k]);return}
+  if(k==='arrowleft'){side=0;setPos(side+lvl);e.preventDefault()}else if(k==='arrowright'){side=2;setPos(side+lvl);e.preventDefault()}
+  else if(k==='arrowup'){lvl=0;setPos(side+lvl);e.preventDefault()}else if(k==='arrowdown'){lvl=1;setPos(side+lvl);e.preventDefault()}
+  else if((k===' '||k==='enter')&&!(e.target&&e.target.closest&&e.target.closest('button,a'))){e.preventDefault();if(st==='start'||st==='over')start();else if(st==='pause')resume();else pause()}
+  else if(k==='escape')pause();
+});
+$('bStart').onclick=start;$('bAgain').onclick=start;$('bResume').onclick=resume;
+$('bPause').onclick=()=>st==='pause'?resume():pause();
+$('bSnd').onclick=()=>{snd=!snd;setSndIcon();try{localStorage.setItem('ful1_box_snd',snd?'1':'0')}catch(e){}};
+$('bCopy').onclick=async()=>{const t=`Я отгрузил ${score} ${word(score).split(' ')[0]} в игре «Лови коробку» от Фулфилмент №1! Сможешь больше? fullfilment-1.ru`;
+  try{await navigator.clipboard.writeText(t);$('copyNote').textContent='Скопировано — отправьте другу'}catch(e){$('copyNote').textContent=t}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('blur',pause);
+hud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
